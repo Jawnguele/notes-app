@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import ErrorText from "../components/ErrorText.jsx";
 import LoadError from "../components/LoadError.jsx";
 import NoteCard from "../components/NoteCard.jsx";
 import NoteForm from "../components/NoteForm.jsx";
@@ -22,11 +23,7 @@ export default function Home() {
         <span>Search</span>
         <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
       </label>
-      {saveError && (
-        <p className="error" role="alert">
-          {saveError}
-        </p>
-      )}
+      <ErrorText message={saveError} />
       {loading && <p>Loading notes...</p>}
       {error && <LoadError message={error} onRetry={retry} />}
       {!loading && !error && notes.length === 0 && (

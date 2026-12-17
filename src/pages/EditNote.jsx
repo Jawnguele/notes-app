@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from "react-router-dom";
+import ErrorText from "../components/ErrorText.jsx";
 import LoadError from "../components/LoadError.jsx";
 import NoteForm from "../components/NoteForm.jsx";
 import { useNotes } from "../context/NotesContext.jsx";
@@ -20,11 +21,7 @@ export default function EditNote() {
   return (
     <>
       <h1>Edit note</h1>
-      {saveError && (
-        <p className="error" role="alert">
-          {saveError}
-        </p>
-      )}
+      <ErrorText message={saveError} />
       <NoteForm
         saving={savingId === note._id}
         key={note._id}

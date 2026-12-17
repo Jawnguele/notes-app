@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ErrorText from "../components/ErrorText.jsx";
 import { useNavigate } from "react-router-dom";
 import Field from "../components/Field.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -50,11 +51,7 @@ export default function Login() {
         value={values.password}
         onChange={handleChange}
       />
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      <ErrorText message={error} />
       <div className="row">
         <button type="submit" disabled={sending}>
           {sending ? "Please wait..." : isNew ? "Create account" : "Log in"}
