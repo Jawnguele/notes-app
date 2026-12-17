@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 export default function NotePage({ notes }) {
   const { id } = useParams();
@@ -8,6 +8,8 @@ export default function NotePage({ notes }) {
     <article className="card">
       <h2>{note.title}</h2>
       <p>{note.body}</p>
+      <p className="muted">Category: {note.category ?? "none"}</p>
+      <Link to={`/note/${note.id}/edit`}>Edit this note</Link>
     </article>
   );
 }
