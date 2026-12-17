@@ -44,3 +44,7 @@ Checklist:
 To roll back: Vercel, Deployments, the last good one, Promote to Production.
 
 When it breaks, open `/health` on the API first. If it says `ok`, the problem is on this side: check the browser console and `VITE_API_URL`. If not, follow `RUNBOOK.md` in `notes-api`.
+
+## Code style
+
+`npm run format` tidies the code with Prettier. `npm run lint` looks for mistakes with ESLint. Run both before a commit.
