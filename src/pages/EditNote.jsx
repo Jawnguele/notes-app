@@ -3,20 +3,23 @@ import NoteForm from "../components/NoteForm.jsx";
 import { useNotes } from "../context/NotesContext.jsx";
 
 export default function EditNote() {
-  const { notes, updateNote } = useNotes();
+  const { notes, loading, savingId, saveError, updateNote } = useNotes();
   const { id } = useParams();
   const navigate = useNavigate();
   const note = notes.find((n) => String(n.id) === id);
+  if (loading) return <p>Loading note...</p>;
   if (!note) return <p>That note does not exist.</p>;
 
-  function handleSubmit(values) {
-    updateNote(note.id, values);
-    navigate(`/note/${note.id}`);
+  async function handleSubmit({ title, body, pinned, category }) {
+    const saved = await updateNote(note.id, { title, body, pinned, category });
+    if (saved) navigate(`/note/${note.id}`);
+    return saved;
   }
   return (
     <>
       <h1>Edit note</h1>
-      <NoteForm key={note.id} initial={note} submitLabel="Save changes" onSubmit={handleSubmit} />
+      {saveError && <p className="error" role="alert">{saveError}</p>}
+      <NoteForm saving={savingId === note.id} key={note.id} initial={note} submitLabel="Save changes" onSubmit={handleSubmit} />
     </>
   );
 }

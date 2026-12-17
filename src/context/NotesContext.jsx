@@ -1,29 +1,44 @@
-import { createContext, useContext, useEffect } from "react";
+import { createContext, useContext, useState } from "react";
+import { api } from "../api.js";
 import { useFetch } from "../hooks/useFetch.js";
-import { useLocalStorage } from "../hooks/useLocalStorage.js";
 
 const NotesContext = createContext(null);
 
 export function NotesProvider({ children }) {
-  // null means nothing has ever been saved. An empty list means the user deleted everything.
-  const [saved, setNotes] = useLocalStorage("notes", null);
-  const starter = useFetch(saved === null ? "/notes.json" : null);
+  const [query, setQuery] = useState("");
+  const path = query ? `/notes?q=${encodeURIComponent(query)}` : "/notes";
+  const { data: notes, setData: setNotes, loading, error } = useFetch(path);
+  // The id being saved, or "new" while a note is being added.
+  const [savingId, setSavingId] = useState(null);
+  const [saveError, setSaveError] = useState("");
 
-  useEffect(() => {
-    if (starter.data) setNotes((current) => current ?? starter.data);
-  }, [starter.data, setNotes]);
+  // Every change goes to the server first. The list only changes once the server agrees.
+  async function save(id, request, updateList) {
+    setSavingId(id);
+    setSaveError("");
+    try {
+      const res = await request();
+      setNotes((list) => updateList(list, res.data));
+      return true;
+    } catch {
+      setSaveError("That did not save. Please try again.");
+      return false;
+    } finally {
+      setSavingId(null);
+    }
+  }
+  const replace = (list, saved) => list.map((n) => (n.id === saved.id ? saved : n));
 
-  const notes = saved ?? [];
-  const change = (fn) => setNotes((list) => fn(list ?? []));
+  const addNote = (values) => save("new", () => api.post("/notes", values), (list, saved) => [...list, saved]);
+  const updateNote = (id, values) => save(id, () => api.patch(`/notes/${id}`, values), replace);
+  const togglePin = (note) => updateNote(note.id, { pinned: !note.pinned });
+  const deleteNote = (id) =>
+    save(id, () => api.delete(`/notes/${id}`), (list) => list.filter((n) => n.id !== id));
 
-  const addNote = (values) => change((list) => [{ ...values, id: Date.now() }, ...list]);
-  const updateNote = (id, values) =>
-    change((list) => list.map((n) => (n.id === id ? { ...n, ...values } : n)));
-  const togglePin = (id) =>
-    change((list) => list.map((n) => (n.id === id ? { ...n, pinned: !n.pinned } : n)));
-  const deleteNote = (id) => change((list) => list.filter((n) => n.id !== id));
-
-  const value = { notes, loading: starter.loading, error: starter.error, addNote, updateNote, togglePin, deleteNote };
+  const value = {
+    notes, loading, error, query, setQuery, savingId, saveError,
+    addNote, updateNote, togglePin, deleteNote,
+  };
   return <NotesContext.Provider value={value}>{children}</NotesContext.Provider>;
 }
 

@@ -1,24 +1,22 @@
 import { useEffect, useState } from "react";
+import { api } from "../api.js";
 
-// Pass null as the url to skip the request.
-export function useFetch(url) {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(Boolean(url));
+export function useFetch(path) {
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!url) return;
     const controller = new AbortController();
-    fetch(url, { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error(`The server answered ${res.status}`);
-        return res.json();
-      })
-      .then(setData)
-      .catch((err) => err.name !== "AbortError" && setError(err.message))
+    setLoading(true);
+    setError("");
+    api
+      .get(path, { signal: controller.signal })
+      .then((res) => setData(res.data))
+      .catch(() => !controller.signal.aborted && setError("Could not load your notes. Is the server running?"))
       .finally(() => !controller.signal.aborted && setLoading(false));
     return () => controller.abort();
-  }, [url]);
+  }, [path]);
 
-  return { data, loading, error };
+  return { data, setData, loading, error };
 }

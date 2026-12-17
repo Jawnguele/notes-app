@@ -3,16 +3,21 @@ import NoteForm from "../components/NoteForm.jsx";
 import { useNotes } from "../context/NotesContext.jsx";
 
 export default function Home() {
-  const { notes, loading, error, addNote } = useNotes();
+  const { notes, loading, error, saveError, query, setQuery, savingId, addNote } = useNotes();
   return (
     <>
-      <NoteForm onSubmit={addNote} />
+      <NoteForm onSubmit={addNote} saving={savingId === "new"} />
+      <label className="field">
+        <span>Search</span>
+        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
+      </label>
+      {saveError && <p className="error" role="alert">{saveError}</p>}
       {loading && <p>Loading notes...</p>}
-      {error && <p className="error">{error}</p>}
-      {!loading && !error && notes.length === 0 && <p>No notes yet. Add your first one above.</p>}
-      {notes.map((note) => (
-        <NoteCard key={note.id} note={note} />
-      ))}
+      {error && <p className="error" role="alert">{error}</p>}
+      {!loading && !error && notes.length === 0 && (
+        <p>{query ? `Nothing matches "${query}".` : "No notes yet. Add your first one above."}</p>
+      )}
+      {!error && notes.map((note) => <NoteCard key={note.id} note={note} />)}
     </>
   );
 }

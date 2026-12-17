@@ -4,7 +4,7 @@ import { validateNote } from "../validateNote.js";
 
 const EMPTY = { title: "", body: "", pinned: false, category: "personal" };
 
-export default function NoteForm({ initial = EMPTY, submitLabel = "Add note", onSubmit }) {
+export default function NoteForm({ initial = EMPTY, submitLabel = "Add note", saving = false, onSubmit }) {
   const [values, setValues] = useState({ ...EMPTY, ...initial });
   const [errors, setErrors] = useState({});
 
@@ -13,13 +13,14 @@ export default function NoteForm({ initial = EMPTY, submitLabel = "Add note", on
     setValues((old) => ({ ...old, [name]: type === "checkbox" ? checked : value }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const found = validateNote(values);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    onSubmit({ ...values, title: values.title.trim(), body: values.body.trim() });
-    setValues(EMPTY);
+    const saved = await onSubmit({ ...values, title: values.title.trim(), body: values.body.trim() });
+    // Keep what was typed if the server said no.
+    if (saved) setValues(EMPTY);
   }
 
   return (
@@ -35,7 +36,9 @@ export default function NoteForm({ initial = EMPTY, submitLabel = "Add note", on
         <label>
           <input type="checkbox" name="pinned" checked={values.pinned} onChange={handleChange} /> Pin this note
         </label>
-        <button type="submit">{submitLabel}</button>
+        <button type="submit" disabled={saving}>
+          {saving ? "Saving..." : submitLabel}
+        </button>
       </div>
     </form>
   );
