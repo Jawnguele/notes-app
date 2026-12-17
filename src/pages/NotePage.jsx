@@ -1,6 +1,8 @@
 import { Link, useParams } from "react-router-dom";
+import { useNotes } from "../context/NotesContext.jsx";
 
-export default function NotePage({ notes }) {
+export default function NotePage() {
+  const { notes } = useNotes();
   const { id } = useParams();
   const note = notes.find((n) => String(n.id) === id);
   if (!note) return <p>That note does not exist.</p>;
