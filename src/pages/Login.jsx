@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Field from "../components/Field.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { getErrorMessage } from "../getErrorMessage.js";
 
 export default function Login() {
   const { login, register } = useAuth();
@@ -22,7 +23,7 @@ export default function Login() {
       await (isNew ? register(values) : login(values));
       navigate("/");
     } catch (err) {
-      setError(err.response?.data?.error ?? "Could not reach the server. Please try again.");
+      setError(getErrorMessage(err));
       setSending(false);
     }
   }

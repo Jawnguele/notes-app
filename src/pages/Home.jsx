@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
+import LoadError from "../components/LoadError.jsx";
 import NoteCard from "../components/NoteCard.jsx";
 import NoteForm from "../components/NoteForm.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useNotes } from "../context/NotesContext.jsx";
 
 export default function Home() {
-  const { notes, loading, error, saveError, query, setQuery, savingId, addNote } = useNotes();
+  const { notes, loading, error, retry, saveError, query, setQuery, savingId, addNote } =
+    useNotes();
   const { user } = useAuth();
   return (
     <>
@@ -26,11 +28,7 @@ export default function Home() {
         </p>
       )}
       {loading && <p>Loading notes...</p>}
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <LoadError message={error} onRetry={retry} />}
       {!loading && !error && notes.length === 0 && (
         <p>{query ? `Nothing matches "${query}".` : "No notes yet. Add your first one above."}</p>
       )}

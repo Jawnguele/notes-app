@@ -1,12 +1,13 @@
 import { createContext, useContext, useState } from "react";
 import { api } from "../api.js";
+import { getErrorMessage } from "../getErrorMessage.js";
 import { useFetch } from "../hooks/useFetch.js";
 
 const NotesContext = createContext(null);
 
 export function NotesProvider({ children }) {
   const [query, setQuery] = useState("");
-  const { data: allNotes, setData: setNotes, loading, error } = useFetch("/notes");
+  const { data: allNotes, setData: setNotes, loading, error, retry } = useFetch("/notes", []);
   const wanted = query.trim().toLowerCase();
   const notes = allNotes.filter((n) => `${n.title} ${n.body}`.toLowerCase().includes(wanted));
   // The id being saved, or "new" while a note is being added.
@@ -22,7 +23,7 @@ export function NotesProvider({ children }) {
       setNotes((list) => updateList(list, res.data));
       return true;
     } catch (err) {
-      setSaveError(err.response?.data?.error ?? "That did not save. Please try again.");
+      setSaveError(getErrorMessage(err));
       return false;
     } finally {
       setSavingId(null);
@@ -50,6 +51,7 @@ export function NotesProvider({ children }) {
     allNotes,
     loading,
     error,
+    retry,
     query,
     setQuery,
     savingId,

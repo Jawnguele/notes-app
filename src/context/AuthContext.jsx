@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { api, getToken, setToken } from "../api.js";
+import { api, getToken, getWithRetry, setToken } from "../api.js";
 
 const AuthContext = createContext(null);
 
@@ -9,8 +9,7 @@ export function AuthProvider({ children }) {
   // After a refresh the token is still here, so ask the server whose it is.
   useEffect(() => {
     if (!getToken()) return;
-    api
-      .get("/auth/me")
+    getWithRetry("/auth/me")
       .then((res) => setUser(res.data))
       .catch((err) => err.response?.status === 401 && setToken(null));
   }, []);
