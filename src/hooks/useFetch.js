@@ -3,21 +3,29 @@ import { getWithRetry } from "../api.js";
 import { getErrorMessage } from "../getErrorMessage.js";
 
 export function useFetch(path, initial = null) {
-  const [data, setData] = useState(initial);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [round, setRound] = useState(0);
+  // Each request has a name. We are loading until the answer with that name is here.
+  const request = `${path} #${round}`;
+  const [result, setResult] = useState({ request: null, data: initial, error: "" });
+  const loading = result.request !== request;
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    setError("");
+    const finish = (changes) => {
+      if (controller.signal.aborted) return;
+      setResult((old) => ({ ...old, error: "", ...changes, request }));
+    };
     getWithRetry(path, { signal: controller.signal })
-      .then((res) => !controller.signal.aborted && setData(res.data))
-      .catch((err) => !controller.signal.aborted && setError(getErrorMessage(err)))
-      .finally(() => !controller.signal.aborted && setLoading(false));
+      .then((res) => finish({ data: res.data }))
+      .catch((err) => finish({ error: getErrorMessage(err) }));
     return () => controller.abort();
-  }, [path, round]);
+  }, [path, request]);
 
-  return { data, setData, loading, error, retry: () => setRound((n) => n + 1) };
+  return {
+    data: result.data,
+    loading,
+    error: loading ? "" : result.error,
+    setData: (update) => setResult((old) => ({ ...old, data: update(old.data) })),
+    retry: () => setRound((n) => n + 1),
+  };
 }
