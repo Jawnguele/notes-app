@@ -4,7 +4,12 @@ export default function Field({ label, name, error, as: Input = "input", childre
   return (
     <label className="field">
       <span>{label}</span>
-      <Input name={name} aria-invalid={Boolean(error)} aria-describedby={error ? errorId : undefined} {...rest}>
+      <Input
+        name={name}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
+        {...rest}
+      >
         {children}
       </Input>
       {error && (

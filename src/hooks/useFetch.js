@@ -13,7 +13,11 @@ export function useFetch(path) {
     api
       .get(path, { signal: controller.signal })
       .then((res) => setData(res.data))
-      .catch(() => !controller.signal.aborted && setError("Could not load your notes. Is the server running?"))
+      .catch(
+        () =>
+          !controller.signal.aborted &&
+          setError("Could not load your notes. Is the server running?"),
+      )
       .finally(() => !controller.signal.aborted && setLoading(false));
     return () => controller.abort();
   }, [path]);

@@ -18,8 +18,18 @@ export default function EditNote() {
   return (
     <>
       <h1>Edit note</h1>
-      {saveError && <p className="error" role="alert">{saveError}</p>}
-      <NoteForm saving={savingId === note.id} key={note.id} initial={note} submitLabel="Save changes" onSubmit={handleSubmit} />
+      {saveError && (
+        <p className="error" role="alert">
+          {saveError}
+        </p>
+      )}
+      <NoteForm
+        saving={savingId === note.id}
+        key={note.id}
+        initial={note}
+        submitLabel="Save changes"
+        onSubmit={handleSubmit}
+      />
     </>
   );
 }

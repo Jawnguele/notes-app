@@ -21,8 +21,8 @@ export function NotesProvider({ children }) {
       const res = await request();
       setNotes((list) => updateList(list, res.data));
       return true;
-    } catch {
-      setSaveError("That did not save. Please try again.");
+    } catch (err) {
+      setSaveError(err.response?.data?.error ?? "That did not save. Please try again.");
       return false;
     } finally {
       setSavingId(null);
@@ -30,15 +30,34 @@ export function NotesProvider({ children }) {
   }
   const replace = (list, saved) => list.map((n) => (n.id === saved.id ? saved : n));
 
-  const addNote = (values) => save("new", () => api.post("/notes", values), (list, saved) => [...list, saved]);
+  const addNote = (values) =>
+    save(
+      "new",
+      () => api.post("/notes", values),
+      (list, saved) => [...list, saved],
+    );
   const updateNote = (id, values) => save(id, () => api.patch(`/notes/${id}`, values), replace);
   const togglePin = (note) => updateNote(note.id, { pinned: !note.pinned });
   const deleteNote = (id) =>
-    save(id, () => api.delete(`/notes/${id}`), (list) => list.filter((n) => n.id !== id));
+    save(
+      id,
+      () => api.delete(`/notes/${id}`),
+      (list) => list.filter((n) => n.id !== id),
+    );
 
   const value = {
-    notes, allNotes, loading, error, query, setQuery, savingId, saveError,
-    addNote, updateNote, togglePin, deleteNote,
+    notes,
+    allNotes,
+    loading,
+    error,
+    query,
+    setQuery,
+    savingId,
+    saveError,
+    addNote,
+    updateNote,
+    togglePin,
+    deleteNote,
   };
   return <NotesContext.Provider value={value}>{children}</NotesContext.Provider>;
 }
