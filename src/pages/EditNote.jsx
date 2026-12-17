@@ -3,10 +3,10 @@ import NoteForm from "../components/NoteForm.jsx";
 import { useNotes } from "../context/NotesContext.jsx";
 
 export default function EditNote() {
-  const { notes, loading, savingId, saveError, updateNote } = useNotes();
+  const { allNotes, loading, savingId, saveError, updateNote } = useNotes();
   const { id } = useParams();
   const navigate = useNavigate();
-  const note = notes.find((n) => String(n.id) === id);
+  const note = allNotes.find((n) => String(n.id) === id);
   if (loading) return <p>Loading note...</p>;
   if (!note) return <p>That note does not exist.</p>;
 

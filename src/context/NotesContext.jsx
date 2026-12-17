@@ -6,8 +6,9 @@ const NotesContext = createContext(null);
 
 export function NotesProvider({ children }) {
   const [query, setQuery] = useState("");
-  const path = query ? `/notes?q=${encodeURIComponent(query)}` : "/notes";
-  const { data: notes, setData: setNotes, loading, error } = useFetch(path);
+  const { data: allNotes, setData: setNotes, loading, error } = useFetch("/notes");
+  const wanted = query.trim().toLowerCase();
+  const notes = allNotes.filter((n) => `${n.title} ${n.body}`.toLowerCase().includes(wanted));
   // The id being saved, or "new" while a note is being added.
   const [savingId, setSavingId] = useState(null);
   const [saveError, setSaveError] = useState("");
@@ -36,7 +37,7 @@ export function NotesProvider({ children }) {
     save(id, () => api.delete(`/notes/${id}`), (list) => list.filter((n) => n.id !== id));
 
   const value = {
-    notes, loading, error, query, setQuery, savingId, saveError,
+    notes, allNotes, loading, error, query, setQuery, savingId, saveError,
     addNote, updateNote, togglePin, deleteNote,
   };
   return <NotesContext.Provider value={value}>{children}</NotesContext.Provider>;
