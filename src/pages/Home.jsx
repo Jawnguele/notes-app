@@ -34,7 +34,7 @@ export default function Home() {
       {!loading && !error && notes.length === 0 && (
         <p>{query ? `Nothing matches "${query}".` : "No notes yet. Add your first one above."}</p>
       )}
-      {!error && notes.map((note) => <NoteCard key={note.id} note={note} />)}
+      {!error && notes.map((note) => <NoteCard key={note._id} note={note} />)}
     </>
   );
 }

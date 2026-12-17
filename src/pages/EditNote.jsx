@@ -6,13 +6,13 @@ export default function EditNote() {
   const { allNotes, loading, savingId, saveError, updateNote } = useNotes();
   const { id } = useParams();
   const navigate = useNavigate();
-  const note = allNotes.find((n) => String(n.id) === id);
+  const note = allNotes.find((n) => String(n._id) === id);
   if (loading) return <p>Loading note...</p>;
   if (!note) return <p>That note does not exist.</p>;
 
   async function handleSubmit({ title, body, pinned, category }) {
-    const saved = await updateNote(note.id, { title, body, pinned, category });
-    if (saved) navigate(`/note/${note.id}`);
+    const saved = await updateNote(note._id, { title, body, pinned, category });
+    if (saved) navigate(`/note/${note._id}`);
     return saved;
   }
   return (
@@ -24,8 +24,8 @@ export default function EditNote() {
         </p>
       )}
       <NoteForm
-        saving={savingId === note.id}
-        key={note.id}
+        saving={savingId === note._id}
+        key={note._id}
         initial={note}
         submitLabel="Save changes"
         onSubmit={handleSubmit}

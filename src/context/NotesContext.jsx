@@ -28,7 +28,7 @@ export function NotesProvider({ children }) {
       setSavingId(null);
     }
   }
-  const replace = (list, saved) => list.map((n) => (n.id === saved.id ? saved : n));
+  const replace = (list, saved) => list.map((n) => (n._id === saved._id ? saved : n));
 
   const addNote = (values) =>
     save(
@@ -37,12 +37,12 @@ export function NotesProvider({ children }) {
       (list, saved) => [...list, saved],
     );
   const updateNote = (id, values) => save(id, () => api.patch(`/notes/${id}`, values), replace);
-  const togglePin = (note) => updateNote(note.id, { pinned: !note.pinned });
+  const togglePin = (note) => updateNote(note._id, { pinned: !note.pinned });
   const deleteNote = (id) =>
     save(
       id,
       () => api.delete(`/notes/${id}`),
-      (list) => list.filter((n) => n.id !== id),
+      (list) => list.filter((n) => n._id !== id),
     );
 
   const value = {
