@@ -1,12 +1,10 @@
-import { Link, useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import LoadError from "../components/LoadError.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
-import { useNotes } from "../context/NotesContext.jsx";
+import { useNote } from "../hooks/useNote.js";
 
 export default function NotePage() {
-  const { allNotes, loading, error, retry } = useNotes();
-  const { id } = useParams();
-  const note = allNotes.find((n) => String(n._id) === id);
+  const { note, loading, error, retry } = useNote();
   const { user } = useAuth();
   if (loading) return <p>Loading note...</p>;
   if (error) return <LoadError message={error} onRetry={retry} />;

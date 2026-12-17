@@ -5,11 +5,18 @@ import { useFetch } from "../hooks/useFetch.js";
 
 const NotesContext = createContext(null);
 
+// Pinned first, then newest first: the same order the server uses.
+const inOrder = (a, b) =>
+  Number(b.pinned) - Number(a.pinned) || b.createdAt.localeCompare(a.createdAt);
+const replace = (list, saved) => list.map((note) => (note._id === saved._id ? saved : note));
+
 export function NotesProvider({ children }) {
   const [query, setQuery] = useState("");
   const { data: allNotes, setData: setNotes, loading, error, retry } = useFetch("/notes", []);
   const wanted = query.trim().toLowerCase();
-  const notes = allNotes.filter((n) => `${n.title} ${n.body}`.toLowerCase().includes(wanted));
+  const notes = allNotes
+    .filter((note) => `${note.title} ${note.body}`.toLowerCase().includes(wanted))
+    .sort(inOrder);
   // The id being saved, or "new" while a note is being added.
   const [savingId, setSavingId] = useState(null);
   const [saveError, setSaveError] = useState("");
@@ -29,7 +36,6 @@ export function NotesProvider({ children }) {
       setSavingId(null);
     }
   }
-  const replace = (list, saved) => list.map((n) => (n._id === saved._id ? saved : n));
 
   const addNote = (values) =>
     save(
@@ -43,7 +49,7 @@ export function NotesProvider({ children }) {
     save(
       id,
       () => api.delete(`/notes/${id}`),
-      (list) => list.filter((n) => n._id !== id),
+      (list) => list.filter((note) => note._id !== id),
     );
 
   const value = {

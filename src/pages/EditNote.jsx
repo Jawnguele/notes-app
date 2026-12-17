@@ -1,14 +1,12 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import ErrorText from "../components/ErrorText.jsx";
 import LoadError from "../components/LoadError.jsx";
 import NoteForm from "../components/NoteForm.jsx";
-import { useNotes } from "../context/NotesContext.jsx";
+import { useNote } from "../hooks/useNote.js";
 
 export default function EditNote() {
-  const { allNotes, loading, error, retry, savingId, saveError, updateNote } = useNotes();
-  const { id } = useParams();
+  const { note, loading, error, retry, savingId, saveError, updateNote } = useNote();
   const navigate = useNavigate();
-  const note = allNotes.find((n) => String(n._id) === id);
   if (loading) return <p>Loading note...</p>;
   if (error) return <LoadError message={error} onRetry={retry} />;
   if (!note) return <p>That note does not exist.</p>;
