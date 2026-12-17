@@ -11,13 +11,13 @@ A React app for writing, pinning, searching and editing notes. It talks to the `
 
 ## Where things are
 
-| Folder | What is in it |
-|---|---|
-| `src/pages` | One file per address: home, one note, edit, login |
-| `src/components` | Header, NoteCard, NoteForm, Field |
-| `src/context` | AuthContext (who is logged in) and NotesContext (the notes and every change to them) |
-| `src/hooks` | `useFetch`, for loading data with loading and error states |
-| `src/api.js` | The one place that knows the server address and adds the token |
+| Folder           | What is in it                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------ |
+| `src/pages`      | One file per address: home, one note, edit, login                                    |
+| `src/components` | Header, NoteCard, NoteForm, Field                                                    |
+| `src/context`    | AuthContext (who is logged in) and NotesContext (the notes and every change to them) |
+| `src/hooks`      | `useFetch`, for loading data with loading and error states                           |
+| `src/api.js`     | The one place that knows the server address and adds the token                       |
 
 Anyone can read notes. You must log in to add one, and only the owner sees Pin, Delete and Edit.
 
@@ -28,8 +28,8 @@ Live API: _add the Render address here_
 
 Vercel project settings: framework Vite, root directory left empty (the app is at the top of this repository), build command `npm run build`, output `dist`.
 
-| Variable | What to put in it |
-|---|---|
+| Variable       | What to put in it                                                                                                       |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `VITE_API_URL` | The Render address of `notes-api`, with no slash at the end. Vite reads it at build time, so redeploy after changing it |
 
 `vercel.json` sends every address to `index.html`, so refreshing `/note/<id>` works.
