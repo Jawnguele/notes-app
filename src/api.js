@@ -2,8 +2,12 @@ import axios from "axios";
 
 const TOKEN_KEY = "notes-token";
 
+if (!import.meta.env.VITE_API_URL) {
+  throw new Error("VITE_API_URL is not set. Copy .env.example to .env.local, or set it on Vercel.");
+}
+
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:4000",
+  baseURL: import.meta.env.VITE_API_URL,
 });
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);

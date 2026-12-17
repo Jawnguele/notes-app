@@ -20,3 +20,27 @@ A React app for writing, pinning, searching and editing notes. It talks to the `
 | `src/api.js` | The one place that knows the server address and adds the token |
 
 Anyone can read notes. You must log in to add one, and only the owner sees Pin, Delete and Edit.
+
+## Deployment
+
+Live app: _add the Vercel address here after the first deploy_
+Live API: _add the Render address here_
+
+Vercel project settings: framework Vite, root directory left empty (the app is at the top of this repository), build command `npm run build`, output `dist`.
+
+| Variable | What to put in it |
+|---|---|
+| `VITE_API_URL` | The Render address of `notes-api`, with no slash at the end. Vite reads it at build time, so redeploy after changing it |
+
+`vercel.json` sends every address to `index.html`, so refreshing `/note/<id>` works.
+
+Checklist:
+
+- [ ] `npm run build` passes, and `grep -r localhost src` finds nothing
+- [ ] `CLIENT_URL` on Render is this app's exact address
+- [ ] Register, log in, add a note, then refresh on `/note/<id>`, on a phone
+- [ ] To try a preview deployment, add its address to `CLIENT_URL` after a comma
+
+To roll back: Vercel, Deployments, the last good one, Promote to Production.
+
+When it breaks, open `/health` on the API first. If it says `ok`, the problem is on this side: check the browser console and `VITE_API_URL`. If not, follow `RUNBOOK.md` in `notes-api`.
