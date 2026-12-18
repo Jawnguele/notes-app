@@ -23,8 +23,8 @@ Anyone can read notes. You must log in to add one, and only the owner sees Pin, 
 
 ## Deployment
 
-Live app: _add the Vercel address here after the first deploy_
-Live API: _add the Render address here_
+Live app: https://notes-app-omega-ochre.vercel.app
+Live API: https://notes-api-kzur.onrender.com (free plan: the first request after 15 quiet minutes takes about a minute)
 
 Vercel project settings: framework Vite, root directory left empty (the app is at the top of this repository), build command `npm run build`, output `dist`.
 
